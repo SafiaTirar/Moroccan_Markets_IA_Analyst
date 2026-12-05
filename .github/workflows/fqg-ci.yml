@@ -2,7 +2,7 @@ name: FQG CI
 
 on:
   push:
-    branches: [main, "feature/fqg-**"]
+    branches: [main, "feature/fqg-**", "feature/phase3-**"]
   pull_request:
     branches: [main, "integration/**"]
   workflow_dispatch:
@@ -27,6 +27,9 @@ jobs:
 
       - name: Tests Warehouse
         run: uv run pytest tests/data/warehouse -q
+
+      - name: Tests Analyse (phase 3)
+        run: uv run pytest tests/analysis -q
 
       - name: Ruff (lint)
         run: uv run ruff check src/ tests/

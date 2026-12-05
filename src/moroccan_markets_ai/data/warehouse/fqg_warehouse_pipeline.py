@@ -94,7 +94,7 @@ class PipelinePaths:
 def _display_path(path: Path) -> str:
     resolved = Path(path).resolve()
     try:
-        return str(resolved.relative_to(PROJECT_ROOT))
+        return resolved.relative_to(PROJECT_ROOT).as_posix()
     except ValueError:
         return str(resolved)
 
