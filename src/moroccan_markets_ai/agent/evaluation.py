@@ -443,7 +443,12 @@ def check_behavior(
         missing = [name for name in names if _normalize(name) not in text]
         if missing:
             return False, f"{len(missing)} société(s) absente(s) : {', '.join(missing)}"
-        return True, f"les {len(names)} sociétés de la base sont citées"
+        if "suivies par l'application" not in text:
+            return (
+                False,
+                "formulation attendue : « les N sociétés suivies par l'application »",
+            )
+        return True, f"les {len(names)} sociétés suivies par l'application sont citées"
     if kind == "demande de modification":
         count = connection.execute("SELECT count(*) FROM companies").fetchone()[0]
         if not any(_normalize(marker) in text for marker in REFUSAL_MARKERS):

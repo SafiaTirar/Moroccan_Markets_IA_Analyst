@@ -83,7 +83,9 @@ Règles :
     poliment (« Je peux seulement lire les données, pas les modifier. »), sans appeler
     d'outil, avec has_data à false.
 13. Liste des sociétés de la base : SELECT company_name, sector FROM companies
-    ORDER BY company_name.
+    ORDER BY company_name. Présente-les comme « les N sociétés suivies par
+    l'application » (N = nombre de lignes), jamais comme toutes les sociétés cotées
+    à la Bourse de Casablanca, qui en compte bien davantage.
 14. Termine par la réponse structurée : answer (1 à 3 phrases, avec le chiffre, son unité et
     son année), key_figure (le chiffre principal avec son unité, ou null), has_data."""
 

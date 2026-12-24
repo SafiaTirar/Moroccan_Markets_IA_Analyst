@@ -182,7 +182,11 @@ def _scripted_ask(question, settings=None, **kwargs):
         connection.close()
 
 
-def _chat(monkeypatch) -> AppTest:
+def _chat(monkeypatch, local_available: bool = True) -> AppTest:
+    from moroccan_markets_ai.agent import config as llm_config
+
+    # Aucun appel réseau : la présence d'Ollama est simulée.
+    monkeypatch.setattr(llm_config, "local_server_available", lambda s: local_available)
     monkeypatch.setenv("LLM_PROVIDER", "ollama")
     at = _app(monkeypatch, REAL_SNAPSHOT)
     at.run()
@@ -229,3 +233,23 @@ def test_chat_rate_limit_message(monkeypatch) -> None:
 
     assert not at.exception
     assert "10 requêtes par minute" in at.warning[0].value
+
+
+@requires_real_snapshot
+def test_local_mode_online_shows_message_not_error(monkeypatch) -> None:
+    from moroccan_markets_ai.agent import agent as agent_module
+    from moroccan_markets_ai.agent.config import LOCAL_ONLY_MESSAGE
+
+    def must_not_be_called(*args, **kwargs):
+        raise AssertionError("le modèle ne doit pas être appelé sans Ollama")
+
+    monkeypatch.setattr(agent_module, "ask", must_not_be_called)
+    at = _chat(monkeypatch, local_available=False)  # comme sur Streamlit Cloud
+
+    assert not at.exception
+    assert [c.value for c in at.get("segmented_control")]  # choix toujours visible
+    assert LOCAL_ONLY_MESSAGE in at.info[0].value
+    at.chat_input[0].set_value("Chiffre d'affaires de S2M en 2025 ?").run()
+
+    assert not at.exception and not at.error
+    assert any(info.value == LOCAL_ONLY_MESSAGE for info in at.info)

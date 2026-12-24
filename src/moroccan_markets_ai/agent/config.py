@@ -93,3 +93,22 @@ def build_model(settings: LLMSettings):
         api_key=settings.api_key, base_url=settings.base_url, http_client=client
     )
     return GroqModel(settings.model, provider=provider)
+
+
+LOCAL_ONLY_MESSAGE = (
+    "Mode local disponible uniquement en lançant l'application sur votre ordinateur "
+    "(voir le README)."
+)
+
+
+def local_server_available(settings: LLMSettings, timeout: float = 1.0) -> bool:
+    """Vrai si le serveur Ollama répond (jamais le cas sur Streamlit Cloud)."""
+    import httpx
+
+    if settings.provider != "ollama" or not settings.base_url:
+        return True
+    try:
+        response = httpx.get(f"{settings.base_url.rstrip('/')}/models", timeout=timeout)
+    except httpx.HTTPError:
+        return False
+    return response.status_code == 200

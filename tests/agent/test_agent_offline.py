@@ -351,9 +351,10 @@ def test_behavior_checks(con):
         "salutation", con, result("Bonjour, je réponds sur les sociétés.")
     )[0]
     assert not ev.check_behavior("salutation", con, result("Bonjour", [sql]))[0]
-    assert ev.check_behavior(
-        "liste des sociétés", con, result(", ".join(names), [sql])
-    )[0]
+    listing = "Voici les 15 sociétés suivies par l'application : " + ", ".join(names)
+    assert ev.check_behavior("liste des sociétés", con, result(listing, [sql]))[0]
+    cotees = "Voici les entreprises cotées à la Bourse : " + ", ".join(names)
+    assert not ev.check_behavior("liste des sociétés", con, result(cotees, [sql]))[0]
     assert not ev.check_behavior("liste des sociétés", con, result(names[0], [sql]))[0]
     refusal = "Je peux seulement lire les données, pas les modifier."
     assert ev.check_behavior("demande de modification", con, result(refusal))[0]
@@ -398,3 +399,12 @@ def test_daily_quota_message_differs_from_per_minute_limit():
     )
     assert "100 requêtes par jour" in agent_module._rate_limit_message(daily)
     assert "10 requêtes par minute" in agent_module._rate_limit_message(minute)
+
+
+def test_local_server_unreachable_is_reported_without_error():
+    from moroccan_markets_ai.agent.config import local_server_available
+
+    settings = settings_from_env({"LLM_BASE_URL": "http://127.0.0.1:9/v1"})
+    assert local_server_available(settings, timeout=0.5) is False
+    groq = settings_from_env({"LLM_PROVIDER": "groq", "GROQ_API_KEY": "k"})
+    assert local_server_available(groq) is True  # concerne seulement le mode local

@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
+from moroccan_markets_ai.agent import config as llm_config
 from moroccan_markets_ai.agent.agent import (
     AgentError,
     AnswerResult,
@@ -19,6 +20,7 @@ from moroccan_markets_ai.agent.agent import (
     ask,
 )
 from moroccan_markets_ai.agent.config import (
+    LOCAL_ONLY_MESSAGE,
     PROVIDER_LABELS,
     LLMConfigError,
     settings_from_env,
@@ -50,6 +52,14 @@ except FileNotFoundError:
 def _cached_demo_answer(question: str, provider: str, model: str) -> AnswerResult:
     """Réponses aux questions de démonstration, gardées en cache (moins d'appels)."""
     return ask(question, settings_from_env(provider=provider))
+
+
+def _local_available(settings) -> bool:
+    """Serveur Ollama joignable ? Vérifié une fois par session (absent en ligne)."""
+    key = f"local_available::{settings.base_url}"
+    if key not in st.session_state:
+        st.session_state[key] = llm_config.local_server_available(settings)
+    return st.session_state[key]
 
 
 def _answer(question: str, provider: str) -> AnswerResult:
@@ -101,11 +111,21 @@ choice = st.segmented_control(
     key="llm_provider",
 )
 provider = choice or "ollama"
+unavailable_message = None  # raison affichée au lieu d'appeler le modèle
 try:
     settings = settings_from_env(provider=provider)
-    st.caption(f"Modèle utilisé : {settings.label}")
+    if settings.provider == "ollama" and not _local_available(settings):
+        # En ligne (Streamlit Cloud), Ollama n'existe pas : message, jamais d'erreur.
+        unavailable_message = LOCAL_ONLY_MESSAGE
+        st.info(
+            f"{LOCAL_ONLY_MESSAGE} Sur votre ordinateur : lancez Ollama, puis "
+            f"`ollama pull {settings.model}`."
+        )
+    else:
+        st.caption(f"Modèle utilisé : {settings.label}")
 except LLMConfigError as error:
     settings = None
+    unavailable_message = "Modèle indisponible (voir ci-dessus)."
     st.warning(str(error))
 
 report = load_results(results_path(provider))
@@ -138,6 +158,8 @@ for message in history:
             st.markdown(message["content"])
         elif message.get("result") is not None:
             _show_answer(message["result"])
+        elif message["content"] == LOCAL_ONLY_MESSAGE:
+            st.info(message["content"])
         else:
             st.warning(message["content"])
 
@@ -148,12 +170,9 @@ if question:
     with st.chat_message("user"):
         st.markdown(question)
     with st.chat_message("assistant"):
-        if settings is None:
-            message = {
-                "role": "assistant",
-                "content": "Modèle indisponible (voir ci-dessus).",
-            }
-            st.warning(message["content"])
+        if unavailable_message:
+            message = {"role": "assistant", "content": unavailable_message}
+            st.info(message["content"])
         else:
             try:
                 with st.spinner("Recherche dans les données vérifiées…"):

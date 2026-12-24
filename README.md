@@ -57,7 +57,11 @@ Réglages de l'application sur Streamlit Cloud :
   ```
 
 Le modèle local (Ollama) n'est pas disponible en ligne : l'application déployée
-utilise Groq. **Limites de l'offre gratuite Groq pour `openai/gpt-oss-20b` : 10 requêtes
+utilise Groq. Le choix « En ligne / Local » reste visible ; en ligne, choisir « Local »
+affiche « Mode local disponible uniquement en lançant l'application sur votre
+ordinateur (voir le README) », sans erreur.
+
+**Limites de l'offre gratuite Groq pour `openai/gpt-oss-20b` : 10 requêtes
 par minute et 100 requêtes par jour, par compte Groq** (elles sont partagées par tous
 les utilisateurs de l'application et par l'évaluation). Le quota quotidien se
 reconstitue progressivement (environ une requête toutes les 14 minutes). Une question coûte 2 à 4 requêtes : l'application répond donc
