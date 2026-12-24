@@ -30,6 +30,7 @@ htmlcov/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
 # Jupyter notebooks
 .ipynb_checkpoints/
@@ -41,6 +42,8 @@ data/extracted/
 data/integrated/
 data/quality/
 data/warehouse/*.duckdb
+# Snapshot de l'application (quelques Mo) : versionné pour le déploiement
+!data/snapshot.duckdb
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 artifacts/

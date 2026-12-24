@@ -3,19 +3,18 @@
 from __future__ import annotations
 
 from itertools import combinations, product
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from moroccan_markets_ai.analysis.clustering import (
-    LOG_TOTAL,
-    ClusteringResult,
-    Features,
-)
 from moroccan_markets_ai.analysis.dataset import INDICATOR_LABELS
 from moroccan_markets_ai.analysis.findings import MILLION, Finding
+
+if TYPE_CHECKING:  # scikit-learn n'est chargé que pour le graphique des groupes
+    from moroccan_markets_ai.analysis.clustering import ClusteringResult, Features
 
 GREEN = "#0B4F3C"
 GREEN_LIGHT = "#1F7A5C"
@@ -276,6 +275,8 @@ def cluster_scatter(
     l'étendue des données, pour éviter les chevauchements.
     """
     values = features.values
+    from moroccan_markets_ai.analysis.clustering import LOG_TOTAL
+
     total_mmad = np.exp(values[LOG_TOTAL]) / MILLION
     equity_ratio = values["EQUITY_RATIO"]
     x_low = float(total_mmad.min()) / X_PADDING
@@ -525,3 +526,144 @@ def _neighbour_groups(
     for i in range(len(boxes)):
         groups.setdefault(root(i), []).append(i)
     return sorted(groups.values())
+
+
+# --- Graphiques de l'application Streamlit -----------------------------------
+
+
+def _short_name(name: str) -> str:
+    return name.title() if name.isupper() else name
+
+
+def growth_by_company_chart(growth: pd.DataFrame, indicator_label: str) -> go.Figure:
+    """Dernière croissance disponible par société (barres horizontales, année en étiquette)."""
+    frame = growth.sort_values("value_pct")
+    labels = [
+        f"{_short_name(name)} ({year})"
+        for name, year in zip(frame["company_name"], frame["fiscal_year"], strict=True)
+    ]
+    figure = go.Figure(
+        go.Bar(
+            x=frame["value_pct"],
+            y=labels,
+            orientation="h",
+            marker_color=[GREEN if value >= 0 else RED for value in frame["value_pct"]],
+            text=frame["value_pct"],
+            texttemplate="%{text:+.1f} %",
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="%{y} : %{x:+.1f} %<extra></extra>",
+        )
+    )
+    figure.update_xaxes(ticksuffix=" %", zeroline=True, zerolinecolor=GREY)
+    figure.update_yaxes(automargin=True)  # noms de sociétés jamais coupés
+    apply_style(
+        figure,
+        f"Croissance annuelle : {indicator_label.lower()}",
+        "Dernière évolution disponible par société (année N par rapport à N-1)",
+    )
+    figure.update_layout(
+        height=max(260, 70 + 42 * len(frame)), margin={"l": 140, "r": 70}
+    )
+    return figure
+
+
+def inflation_chart(annual: pd.DataFrame, monthly: pd.DataFrame) -> go.Figure:
+    """Inflation annuelle (Banque mondiale) et glissement annuel mensuel de l'indice HCP."""
+    figure = go.Figure()
+    figure.add_trace(
+        go.Scatter(
+            x=monthly["month"],
+            y=monthly["yoy_pct"],
+            mode="lines",
+            name="Glissement annuel de l'indice des prix (HCP, mensuel)",
+            line={"color": GOLD, "width": 2},
+            hovertemplate="%{x|%m/%Y} : %{y:.1f} %<extra></extra>",
+        )
+    )
+    figure.add_trace(
+        go.Scatter(
+            x=pd.to_datetime(annual["year"].astype(str) + "-07-01"),
+            y=annual["inflation_pct"],
+            mode="lines+markers",
+            name="Inflation annuelle (Banque mondiale)",
+            line={"color": GREEN, "width": 2, "dash": "dot"},
+            marker={"size": 8},
+            customdata=annual["year"],
+            hovertemplate="%{customdata} : %{y:.1f} %<extra></extra>",
+        )
+    )
+    figure.update_yaxes(ticksuffix=" %", zeroline=True, zerolinecolor=GREY)
+    apply_style(
+        figure,
+        "Inflation au Maroc",
+        "Glissement HCP = indice(mois) / indice(même mois N-1) − 1",
+    )
+    figure.update_layout(height=420, legend={"orientation": "h", "y": -0.15, "x": 0})
+    return figure
+
+
+def company_history_chart(
+    revenue: pd.DataFrame, revenue_label: str, net_income: pd.DataFrame, net_label: str
+) -> go.Figure:
+    """Revenus et résultat net par année (seulement les années publiées)."""
+    figure = go.Figure()
+    for frame, label, color in [
+        (revenue, revenue_label, GREEN),
+        (net_income, net_label, GOLD),
+    ]:
+        if frame.empty:
+            continue
+        figure.add_trace(
+            go.Bar(
+                x=frame["fiscal_year"].astype(str),
+                y=frame["value_mmad"],
+                name=label,
+                marker_color=color,
+                text=frame["value_mmad"],
+                texttemplate="%{text:,.2f}",
+                textposition="outside",
+                cliponaxis=False,
+                hovertemplate=f"{label} %{{x}} : %{{y:,.2f}} M MAD<extra></extra>",
+            )
+        )
+    figure.update_xaxes(type="category")
+    figure.update_yaxes(
+        title_text="Millions de MAD", tickformat=",.0f", rangemode="tozero"
+    )
+    apply_style(
+        figure, "Revenus et résultat net", "En millions de MAD, exercices publiés"
+    )
+    figure.update_layout(
+        height=420, barmode="group", legend={"orientation": "h", "y": -0.15, "x": 0}
+    )
+    return figure
+
+
+def margin_chart(series: pd.DataFrame, label: str) -> go.Figure:
+    """Marge (ou ratio sectoriel) par année, en %."""
+    figure = go.Figure(
+        go.Scatter(
+            x=series["fiscal_year"].astype(str),
+            y=series["value_pct"],
+            mode="lines+markers+text",
+            line={"color": GREEN, "width": 3},
+            marker={"size": 10},
+            text=series["value_pct"],
+            texttemplate="%{text:.1f} %",
+            textposition="top center",
+            hovertemplate="%{x} : %{y:.1f} %<extra></extra>",
+        )
+    )
+    figure.update_xaxes(type="category")
+    top = max(10.0, float(series["value_pct"].max()) * 1.3)
+    figure.update_yaxes(
+        range=[min(0.0, float(series["value_pct"].min()) * 1.3), top], ticksuffix=" %"
+    )
+    apply_style(
+        figure,
+        label,
+        "En % ; calculé seulement si les deux termes existent la même année",
+    )
+    figure.update_layout(height=360, showlegend=False)
+    return figure

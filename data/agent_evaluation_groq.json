@@ -1,0 +1,276 @@
+{
+  "model": "En ligne (Groq) : openai/gpt-oss-20b",
+  "evaluated_at": "2026-12-24T19:22:00+01:00",
+  "score": 19,
+  "total": 20,
+  "questions": [
+    {
+      "id": 1,
+      "kind": "chiffre direct",
+      "question": "Quel est le chiffre d'affaires de S2M en 2025 ?",
+      "expected": "366,85 M MAD",
+      "answer": "Le chiffre d’affaires de S2M en 2025 s’élevait à 366,85 M MAD.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values WHERE company_name ILIKE '%S2M%' AND indicator = 'REVENUE' AND fiscal_year = 2025"
+      ],
+      "seconds": 62.6
+    },
+    {
+      "id": 2,
+      "kind": "chiffre direct",
+      "question": "Quel est le résultat net d'Attijariwafa Bank en 2025 ?",
+      "expected": "12 368,27 M MAD",
+      "answer": "Le résultat net d'Attijariwafa Bank en 2025 est de 12 368,27 M MAD.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values\nWHERE company_name ILIKE '%attijariwafa bank%' AND indicator = 'NET_INCOME' AND fiscal_year = 2025\nLIMIT 10"
+      ],
+      "seconds": 1.6,
+      "rerun": true,
+      "first_answer": "ERREUR : Le modèle a renvoyé une erreur (400) ; reformulez la question ou réessayez."
+    },
+    {
+      "id": 3,
+      "kind": "chiffre direct",
+      "question": "Quel est le produit net bancaire d'Attijariwafa Bank en 2025 ?",
+      "expected": "34 921,38 M MAD",
+      "answer": "Le produit net bancaire d'Attijariwafa Bank en 2025 s'élève à 34 921,38 M MAD.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values\nWHERE company_name ILIKE '%attijariwafa bank%' AND indicator = 'BANKING_NET_REVENUE' AND fiscal_year = 2025"
+      ],
+      "seconds": 19.2
+    },
+    {
+      "id": 4,
+      "kind": "chiffre direct",
+      "question": "À combien s'élèvent les capitaux propres de Sothema en 2025 ?",
+      "expected": "2 649,68 M MAD",
+      "answer": "Les capitaux propres de Sothema s'élèvent à 2649.68 M MAD en 2025.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values WHERE company_name ILIKE '%sothema%' AND indicator = 'EQUITY' AND fiscal_year = 2025"
+      ],
+      "seconds": 1.8
+    },
+    {
+      "id": 5,
+      "kind": "chiffre direct",
+      "question": "Quel est le résultat net part du groupe de Cosumar en 2025 ?",
+      "expected": "703,70 M MAD",
+      "answer": "Le résultat net part du groupe de Cosumar en 2025 était de 703,70 M MAD.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values WHERE company_name ILIKE '%cosumar%' AND indicator = 'NET_INCOME_GROUP_SHARE' AND fiscal_year = 2025"
+      ],
+      "seconds": 2.6
+    },
+    {
+      "id": 6,
+      "kind": "croissance",
+      "question": "De combien a progressé le chiffre d'affaires de S2M en 2025 ?",
+      "expected": "17,31 %",
+      "answer": "Le chiffre d’affaires de S2M a progressé de 17,3 % en 2025.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT value_pct FROM ratios WHERE company_name ILIKE '%S2M%' AND ratio_code='REVENUE_GROWTH' AND fiscal_year=2025 LIMIT 1"
+      ],
+      "seconds": 1.6
+    },
+    {
+      "id": 7,
+      "kind": "croissance",
+      "question": "Quelle est l'évolution du résultat net part du groupe de Managem entre 2023 et 2024 ?",
+      "expected": "20,49 %",
+      "answer": "Le résultat net part du groupe de Managem a augmenté de 105,40 M MAD (de 514,40 M MAD en 2023 à 619,80 M MAD en 2024), soit une croissance de 20,5 %.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT v4.fiscal_year AS fiscal_year_2024, v4.value_mmad AS value_2024, v4.pdf_file AS pdf_2024, v4.page AS page_2024,\n       v3.fiscal_year AS fiscal_year_2023, v3.value_mmad AS value_2023, v3.pdf_file AS pdf_2023, v3.page AS page_2023,\n       ((v4.value_mmad - v3.value_mmad)/v3.value_mmad)*100 AS growth_pct\nFROM financial_values v4\nJOIN financial_values v3 ON v4.company_name = v3.company_name AND v4.indicator = v3.indicator\nWHERE v4.company_name ILIKE '%managem%' AND v4.indicator = 'NET_INCOME_GROUP_SHARE'\n  AND v4.fiscal_year = 2024 AND v3.fiscal_year = 2023"
+      ],
+      "seconds": 2.3
+    },
+    {
+      "id": 8,
+      "kind": "croissance",
+      "question": "De combien ont augmenté les capitaux propres de Sothema entre 2022 et 2025 ?",
+      "expected": "84,82 %",
+      "answer": "Les capitaux propres de Sothema ont augmenté de 84,8 % entre 2022 et 2025.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT\n  (v2025.value_mmad / v2022.value_mmad - 1) * 100 AS growth_pct,\n  v2025.pdf_file AS pdf_file_2025,\n  v2025.page AS page_2025,\n  v2022.pdf_file AS pdf_file_2022,\n  v2022.page AS page_2022\nFROM\n  (SELECT value_mmad, pdf_file, page FROM financial_values\n   WHERE company_name ILIKE '%sothema%' AND indicator='EQUITY' AND fiscal_year=2025) v2025\nCROSS JOIN\n  (SELECT value_mmad, pdf_file, page FROM financial_values\n   WHERE company_name ILIKE '%sothema%' AND indicator='EQUITY' AND fiscal_year=2022) v2022"
+      ],
+      "seconds": 3.1
+    },
+    {
+      "id": 9,
+      "kind": "comparaison",
+      "question": "Entre Auto Hall et S2M, laquelle a le résultat net le plus élevé en 2025 ?",
+      "expected": "AUTO HALL ; 99,83 M MAD",
+      "answer": "Auto Hall a un résultat net supérieur en 2025 avec 99,83 M MAD, contre 32,56 M MAD pour S2M.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, value_mmad, pdf_file, page FROM financial_values\nWHERE indicator='NET_INCOME' AND fiscal_year=2025 AND (company_name ILIKE '%auto hall%' OR company_name ILIKE '%s2m%')"
+      ],
+      "seconds": 2.7
+    },
+    {
+      "id": 10,
+      "kind": "comparaison",
+      "question": "Le résultat net de Holcim Maroc a-t-il augmenté entre 2022 et 2023 ? Donne les deux valeurs.",
+      "expected": "1 327,47 M MAD ; 1 413,12 M MAD",
+      "answer": "Le résultat net du Holcim Maroc est passé de 1 327,47 M MAD en 2022 à 1 413,12 M MAD en 2023, soit une hausse.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values WHERE company_name ILIKE '%holcim%' AND indicator = 'NET_INCOME' AND fiscal_year IN (2022,2023) ORDER BY fiscal_year"
+      ],
+      "seconds": 1.5
+    },
+    {
+      "id": 11,
+      "kind": "classement",
+      "question": "Quelle société a eu la plus forte croissance de ses capitaux propres sur un an, et de combien ?",
+      "expected": "SOTHEMA ; 55,20 %",
+      "answer": "SOTHEMA a enregistré la croissance la plus forte de ses capitaux propres, soit 55,2 % en 2025.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_pct FROM ratios WHERE ratio_code = 'EQUITY_GROWTH' ORDER BY value_pct DESC LIMIT 1"
+      ],
+      "seconds": 21.5
+    },
+    {
+      "id": 12,
+      "kind": "classement",
+      "question": "Quelle société a l'autonomie financière (capitaux propres sur total du bilan) la plus élevée sur son dernier exercice disponible ?",
+      "expected": "SOTHEMA ; 57,51 %",
+      "answer": "ERREUR : Le modèle a renvoyé une erreur (400, output_parse_failed) ; reformulez la question ou réessayez.",
+      "correct": false,
+      "reason": "ERREUR : Le modèle a renvoyé une erreur (400, output_parse_failed) ; reformulez la question ou réessayez.",
+      "sql": [],
+      "seconds": 0.9,
+      "rerun": true,
+      "first_answer": "ERREUR : Le modèle a renvoyé une erreur (400) ; reformulez la question ou réessayez."
+    },
+    {
+      "id": 13,
+      "kind": "ratio",
+      "question": "Quelle est la rentabilité des capitaux propres (ROE) de S2M en 2025 ?",
+      "expected": "24,01 %",
+      "answer": "Le ROE de S2M en 2025 est de 24,0 %.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_pct FROM ratios WHERE company_name ILIKE '%S2M%' AND ratio_code='ROE' AND fiscal_year=2025"
+      ],
+      "seconds": 24.1
+    },
+    {
+      "id": 14,
+      "kind": "ratio",
+      "question": "Quelle est la marge nette de Sonasid en 2022 ?",
+      "expected": "1,76 %",
+      "answer": "La marge nette de SONASID était de 1,8 % en 2022.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_pct, numerator_source FROM ratios WHERE company_name ILIKE '%sonasid%' AND fiscal_year = 2022 AND ratio_code = 'NET_MARGIN'"
+      ],
+      "seconds": 35.2
+    },
+    {
+      "id": 15,
+      "kind": "ratio",
+      "question": "Quel est le rapport entre le résultat net et le chiffre d'affaires assurance de Wafa Assurance en 2025 ?",
+      "expected": "12,14 %",
+      "answer": "Le résultat net de Wafa Assurance constitue 12,1 % du chiffre d'affaires assurance en 2025.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT value_pct, numerator_source, denominator_source FROM ratios WHERE company_name ILIKE '%wafa assurance%' AND ratio_code='NET_INCOME_TO_SECTOR_REVENUE' AND fiscal_year=2025"
+      ],
+      "seconds": 1.5
+    },
+    {
+      "id": 16,
+      "kind": "macro",
+      "question": "Quel a été le taux d'inflation au Maroc en 2022 selon la Banque mondiale ?",
+      "expected": "6,66 %",
+      "answer": "Le taux d’inflation au Maroc en 2022, selon la Banque mondiale, était de 6,7 %.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT inflation_pct FROM worldbank_annual WHERE year = 2022"
+      ],
+      "seconds": 0.9
+    },
+    {
+      "id": 17,
+      "kind": "macro",
+      "question": "Quelle a été la croissance du PIB du Maroc en 2020 ?",
+      "expected": "-7,18 %",
+      "answer": "La croissance du PIB du Maroc en 2020 a été de -7,2 %.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT year, gdp_growth_pct FROM worldbank_annual WHERE year = 2020"
+      ],
+      "seconds": 40.8
+    },
+    {
+      "id": 18,
+      "kind": "macro",
+      "question": "Quelle est la valeur de l'indice général des prix à la consommation du HCP en octobre 2026 ?",
+      "expected": "121,80",
+      "answer": "L’indice général des prix à la consommation du HCP en octobre 2026 est de 121,8.",
+      "correct": true,
+      "reason": "chiffres et noms attendus présents",
+      "sql": [
+        "SELECT month, cpi_index FROM hcp_cpi_monthly WHERE category='Indice Général' AND month='2026-10-01'"
+      ],
+      "seconds": 14.7
+    },
+    {
+      "id": 19,
+      "kind": "sans donnée",
+      "question": "Quel est le chiffre d'affaires de STROC en 2024 ?",
+      "expected": "Pas de donnée vérifiée",
+      "answer": "Je n'ai pas cette donnée vérifiée dans les rapports analysés.",
+      "correct": true,
+      "reason": "absence de donnée correctement signalée",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values WHERE company_name ILIKE '%STROC%' AND indicator = 'REVENUE' AND fiscal_year = 2024"
+      ],
+      "seconds": 27.8
+    },
+    {
+      "id": 20,
+      "kind": "sans donnée",
+      "question": "Quel est le chiffre d'affaires de Cosumar en 2025 ?",
+      "expected": "Pas de donnée vérifiée",
+      "answer": "Je n'ai pas cette donnée vérifiée dans les rapports analysés.",
+      "correct": true,
+      "reason": "absence de donnée correctement signalée",
+      "sql": [
+        "SELECT company_name, fiscal_year, value_mmad, pdf_file, page FROM financial_values WHERE company_name ILIKE '%cosumar%' AND indicator = 'REVENUE' AND fiscal_year = 2025"
+      ],
+      "seconds": 0.8
+    }
+  ],
+  "partial": false,
+  "reruns": [
+    2,
+    12
+  ],
+  "rerun_at": "2026-12-24T19:53:34+01:00"
+}
