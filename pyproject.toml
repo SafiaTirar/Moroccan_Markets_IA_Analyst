@@ -15,11 +15,16 @@ dependencies = [
     "httpx>=0.28.1",
     "numpy>=1.26.4,<2",
     "pandas>=3.0.6",
+    "plotly>=7.2.0",
+    "pyarrow<25",
     "pydantic>=2.14.1",
+    "pydantic-ai-slim[groq,openai]>=2.84.0",
     "pydantic-settings>=2.16.0",
     "pymupdf<2",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
+    "scikit-learn>=1.9.1",
+    "streamlit>=1.69.0",
     "torch==2.2.2",
     "torchvision==0.17.2",
     "transformers<5",
@@ -37,7 +42,23 @@ build-backend = "uv_build"
 module-name = "moroccan_markets_ai"
 
 [dependency-groups]
+# Dépendances d'exécution de l'application seule (Streamlit Cloud) :
+# uv export --only-group app --no-hashes --no-emit-project -o requirements.txt
+app = [
+    "duckdb>=2.0.0",
+    "httpx>=0.28.1",
+    "numpy>=1.26.4,<2",
+    "pandas>=3.0.6",
+    "plotly>=7.2.0",
+    "pyarrow<25",
+    "pydantic>=2.14.1",
+    "pydantic-ai-slim[groq,openai]>=2.84.0",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.69.0",
+]
 dev = [
+    "ipykernel>=7.4.0",
+    "nbformat>=5.11.1",
     "pytest>=9.1.1",
     "ruff>=0.17.1",
 ]

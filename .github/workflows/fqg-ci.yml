@@ -2,7 +2,7 @@ name: FQG CI
 
 on:
   push:
-    branches: [main, "feature/fqg-**"]
+    branches: [main, "feature/fqg-**", "feature/phase3-**"]
   pull_request:
     branches: [main, "integration/**"]
   workflow_dispatch:
@@ -28,5 +28,13 @@ jobs:
       - name: Tests Warehouse
         run: uv run pytest tests/data/warehouse -q
 
+      - name: Tests Analyse (phase 3)
+        run: uv run pytest tests/analysis -q
+
+      # Sans modèle de langage : les tests avec un vrai LLM (tests/agent/test_agent_llm.py)
+      # sont ignorés en CI (variable CI définie par GitHub, RUN_LLM_TESTS absente).
+      - name: Tests Application et agent (phase 3, sans LLM)
+        run: uv run pytest tests/app tests/agent -q -rs
+
       - name: Ruff (lint)
-        run: uv run ruff check src/ tests/
+        run: uv run ruff check src/ tests/ app/
