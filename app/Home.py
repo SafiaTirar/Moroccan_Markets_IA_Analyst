@@ -19,6 +19,10 @@ st.set_page_config(
     layout="wide",
 )
 
+from common import apply_style, hero  # noqa: E402
+
+apply_style()
+
 pages = st.navigation(
     [
         st.Page("views/overview.py", title="Vue d'ensemble", icon="📈", default=True),
@@ -27,11 +31,12 @@ pages = st.navigation(
     ]
 )
 
-st.title("Moroccan Markets AI Analyst")
-st.caption(
+hero(
+    "Moroccan Markets AI Analyst",
     "Sociétés cotées à la Bourse de Casablanca. Sources : rapports annuels publiés par "
     "l'AMMC (chiffres vérifiés), Haut-Commissariat au Plan (indice des prix), "
-    "Banque mondiale (inflation, croissance du PIB)."
+    "Banque mondiale (inflation, croissance du PIB).",
+    "Données vérifiées · Bourse de Casablanca",
 )
 
 pages.run()
