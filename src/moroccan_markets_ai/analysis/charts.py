@@ -24,7 +24,11 @@ GREY = "#5C6B66"
 INK = "#1D2A26"
 GRID = "#E3E9E6"
 
-FONT = {"family": "Calibri, Arial, sans-serif", "size": 13, "color": INK}
+FONT = {
+    "family": "Plus Jakarta Sans, Inter, Segoe UI, Calibri, Arial, sans-serif",
+    "size": 13,
+    "color": INK,
+}
 
 
 def apply_style(
@@ -33,17 +37,30 @@ def apply_style(
     """Titre, police, fond blanc et grille discrète, identiques sur tous les graphiques."""
     text = f"<b>{title}</b>"
     if subtitle:
-        text += f"<br><span style='font-size:12px;color:{GREY}'>{subtitle}</span>"
+        text += (
+            f"<br><span style='font-size:12.5px;color:{GREY};font-weight:400'>"
+            f"{subtitle}</span>"
+        )
     figure.update_layout(
-        title={"text": text, "x": 0, "xanchor": "left"},
+        title={"text": text, "x": 0, "xanchor": "left", "font": {"size": 17}},
         font=FONT,
-        plot_bgcolor="white",
-        paper_bgcolor="white",
+        colorway=[GREEN, GOLD, GREEN_LIGHT, "#3C6FB0", RED, GREY],
+        barcornerradius=6,  # barres aux coins arrondis
+        hoverlabel={
+            "bgcolor": INK,
+            "bordercolor": INK,
+            "font": {"family": FONT["family"], "color": "white", "size": 13},
+        },
+        legend={"orientation": "h", "y": -0.18, "x": 0, "font": {"size": 12}},
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",  # la carte CSS donne le fond
         separators=", ",  # virgule décimale, espace des milliers (usage français)
-        margin={"l": 20, "r": 20, "t": 80, "b": 40},
+        margin={"l": 24, "r": 24, "t": 90, "b": 50},
     )
-    figure.update_xaxes(showgrid=False, linecolor=GRID)
-    figure.update_yaxes(gridcolor=GRID, zerolinecolor=GRID)
+    figure.update_xaxes(showgrid=False, linecolor=GRID, tickfont={"color": GREY})
+    figure.update_yaxes(
+        gridcolor=GRID, griddash="dot", zerolinecolor=GRID, tickfont={"color": GREY}
+    )
     return figure
 
 
@@ -555,8 +572,19 @@ def growth_by_company_chart(growth: pd.DataFrame, indicator_label: str) -> go.Fi
             hovertemplate="%{y} : %{x:+.1f} %<extra></extra>",
         )
     )
-    figure.update_xaxes(ticksuffix=" %", zeroline=True, zerolinecolor=GREY)
-    figure.update_yaxes(automargin=True)  # noms de sociétés jamais coupés
+    # marge autour des barres : les étiquettes ne touchent jamais les noms
+    low = min(0.0, float(frame["value_pct"].min()))
+    high = max(0.0, float(frame["value_pct"].max()))
+    pad = max(high - low, 1.0) * 0.10
+    figure.update_xaxes(
+        ticksuffix=" %",
+        zeroline=True,
+        zerolinecolor=GREY,
+        range=[low - (pad if low < 0 else 0), high + pad],
+    )
+    figure.update_yaxes(
+        automargin=True, ticklabelstandoff=10
+    )  # noms de sociétés jamais coupés
     apply_style(
         figure,
         f"Croissance annuelle : {indicator_label.lower()}",

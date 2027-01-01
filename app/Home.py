@@ -19,19 +19,36 @@ st.set_page_config(
     layout="wide",
 )
 
+from common import apply_style, hero
+
+apply_style()
+
 pages = st.navigation(
     [
-        st.Page("views/overview.py", title="Vue d'ensemble", icon="📈", default=True),
-        st.Page("views/company.py", title="Société", icon="🏢", url_path="societe"),
-        st.Page("views/chat.py", title="Chat", icon="💬", url_path="chat"),
+        st.Page(
+            "views/overview.py",
+            title="Vue d'ensemble",
+            icon=":material/insights:",
+            default=True,
+        ),
+        st.Page(
+            "views/company.py",
+            title="Société",
+            icon=":material/apartment:",
+            url_path="societe",
+        ),
+        st.Page(
+            "views/chat.py", title="Chat", icon=":material/forum:", url_path="chat"
+        ),
     ]
 )
 
-st.title("Moroccan Markets AI Analyst")
-st.caption(
+hero(
+    "Moroccan Markets AI Analyst",
     "Sociétés cotées à la Bourse de Casablanca. Sources : rapports annuels publiés par "
     "l'AMMC (chiffres vérifiés), Haut-Commissariat au Plan (indice des prix), "
-    "Banque mondiale (inflation, croissance du PIB)."
+    "Banque mondiale (inflation, croissance du PIB).",
+    "Données vérifiées · Bourse de Casablanca",
 )
 
 pages.run()
