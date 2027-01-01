@@ -18,7 +18,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 PROVIDER_DEFAULTS: dict[str, dict[str, str | None]] = {
-    "ollama": {"model": "qwen3:4b", "base_url": "http://localhost:11434/v1"},
+    # Version « instruct » : répond directement. La version « Thinking » (qwen3:4b)
+    # réfléchit toujours, même avec /no_think, et met plus de 4 minutes par question.
+    "ollama": {"model": "qwen3:4b-instruct", "base_url": "http://localhost:11434/v1"},
     "groq": {"model": "openai/gpt-oss-20b", "base_url": None},
 }
 PROVIDER_LABELS = {"ollama": "Local (Ollama)", "groq": "En ligne (Groq)"}
