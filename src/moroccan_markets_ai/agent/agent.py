@@ -232,14 +232,11 @@ def ask(
     llm = model if model is not None else build_model(settings)
     own_connection = connection is None
     deps = AgentDeps(connection=connection or connect_readonly())
-    prompt = question
-    if settings and settings.model.startswith("qwen3"):
-        prompt += " /no_think"  # Qwen3 : pas de longue réflexion (CPU sans GPU)
     try:
         for attempt in range(1 + MODEL_ERROR_RETRIES):
             try:
                 run = agent.run_sync(
-                    prompt,
+                    question,
                     model=llm,
                     deps=deps,
                     usage_limits=UsageLimits(request_limit=request_limit),

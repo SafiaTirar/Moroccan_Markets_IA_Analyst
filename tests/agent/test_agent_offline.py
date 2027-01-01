@@ -126,7 +126,7 @@ def test_tool_returns_errors_to_the_model(con):
 
 def test_default_provider_is_local_qwen():
     settings = settings_from_env({})
-    assert (settings.provider, settings.model) == ("ollama", "qwen3:4b")
+    assert (settings.provider, settings.model) == ("ollama", "qwen3:4b-instruct")
     assert settings.base_url == "http://localhost:11434/v1"
     assert isinstance(build_model(settings), OllamaModel)
 

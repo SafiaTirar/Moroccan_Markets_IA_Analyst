@@ -76,12 +76,14 @@ atteint.
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `LLM_PROVIDER` | `ollama` (modèle local) ou `groq` (modèle en ligne) | `ollama` |
-| `LLM_MODEL` | Remplace le modèle par défaut du fournisseur | `qwen3:4b` (Ollama), `openai/gpt-oss-20b` (Groq) |
+| `LLM_MODEL` | Remplace le modèle par défaut du fournisseur | `qwen3:4b-instruct` (Ollama), `openai/gpt-oss-20b` (Groq) |
 | `LLM_BASE_URL` | Remplace l'adresse du serveur | `http://localhost:11434/v1` (Ollama) |
 | `GROQ_API_KEY` | Clé Groq, obligatoire pour le mode en ligne | — |
 | `SNAPSHOT_PATH` | Autre fichier snapshot | `data/snapshot.duckdb` |
 
-Le mode local demande [Ollama](https://ollama.com) et le modèle : `ollama pull qwen3:4b`.
+Le mode local demande [Ollama](https://ollama.com) et le modèle : `ollama pull qwen3:4b-instruct`.
+La version « instruct » répond directement ; la version « Thinking » (`qwen3:4b`)
+réfléchit toujours avant de répondre et met plus de 4 minutes par question.
 La page Chat permet de passer du mode local au mode en ligne.
 
 ### Modèle en ligne : écart au roadmap
@@ -102,7 +104,7 @@ nom de société.
 | Modèle | Score | Remarque |
 |---|---|---|
 | Groq `openai/gpt-oss-20b` | **19 / 20** | Score principal, mesuré le 24 décembre 2026. Questions 2 et 12 reposées une fois après des erreurs 400 de Groq ; la 12 échoue encore (`output_parse_failed`). |
-| Ollama `qwen3:4b` (local) | — | Mode local : fonctionnel, non mesuré (trop lent sans GPU). |
+| Ollama `qwen3:4b-instruct` (local) | — | Fonctionnel ; vérifié sur 1 question (juste, 117 s, chargement du modèle compris), pas de score sur 20. |
 
 Ce score a été mesuré **avant** le passage au mode de sortie « outil + texte » (voir
 ci-dessous) ; le nouveau mode est couvert par les tests sans modèle, et la mesure
