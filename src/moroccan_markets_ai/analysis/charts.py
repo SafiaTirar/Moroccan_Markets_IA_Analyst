@@ -577,10 +577,14 @@ def growth_by_company_chart(growth: pd.DataFrame, indicator_label: str) -> go.Fi
     high = max(0.0, float(frame["value_pct"].max()))
     pad = max(high - low, 1.0) * 0.10
     figure.update_xaxes(
-        ticksuffix=" %", zeroline=True, zerolinecolor=GREY,
+        ticksuffix=" %",
+        zeroline=True,
+        zerolinecolor=GREY,
         range=[low - (pad if low < 0 else 0), high + pad],
     )
-    figure.update_yaxes(automargin=True, ticklabelstandoff=10)  # noms de sociétés jamais coupés
+    figure.update_yaxes(
+        automargin=True, ticklabelstandoff=10
+    )  # noms de sociétés jamais coupés
     apply_style(
         figure,
         f"Croissance annuelle : {indicator_label.lower()}",

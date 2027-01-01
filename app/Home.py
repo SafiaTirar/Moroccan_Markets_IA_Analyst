@@ -19,15 +19,27 @@ st.set_page_config(
     layout="wide",
 )
 
-from common import apply_style, hero  # noqa: E402
+from common import apply_style, hero
 
 apply_style()
 
 pages = st.navigation(
     [
-        st.Page("views/overview.py", title="Vue d'ensemble", icon="📈", default=True),
-        st.Page("views/company.py", title="Société", icon="🏢", url_path="societe"),
-        st.Page("views/chat.py", title="Chat", icon="💬", url_path="chat"),
+        st.Page(
+            "views/overview.py",
+            title="Vue d'ensemble",
+            icon=":material/insights:",
+            default=True,
+        ),
+        st.Page(
+            "views/company.py",
+            title="Société",
+            icon=":material/apartment:",
+            url_path="societe",
+        ),
+        st.Page(
+            "views/chat.py", title="Chat", icon=":material/forum:", url_path="chat"
+        ),
     ]
 )
 
